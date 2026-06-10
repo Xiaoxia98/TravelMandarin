@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Search · 随身汉语学习平台</title>
+    <!-- Google Fonts + 企业级字体方案 (Inter为主) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== 企业级视觉系统 (优化视频区域 & 去除核心词汇) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3f78e0;
+            --primary-dark: #2c5bbf;
+            --primary-light: #eef3fe;
+            --primary-soft: #eef3fe;
+            --accent: #5f8eec;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e9eef3;
+            --gray-500: #6c7a91;
+            --gray-700: #2c3e50;
+            --gray-900: #1e293b;
+            --white: #ffffff;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+        }
+
+        body {
+            background: var(--gray-50);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: var(--gray-900);
+            line-height: 1.4;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 移除所有装饰光晕，保持干净商务感 */
+        .home-bg .orb, .screen::before, .device-mock::after, .home-bg {
+            display: none !important;
+        }
+
+        /* ===== 屏幕切换动画保留 ===== */
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            visibility: visible;
+            overflow-y: auto;
+            background: var(--gray-50);
+            transition: background 0.2s;
+        }
+        .screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        @keyframes slideInFromRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+        @keyframes slideInFromLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to   { transform: translateX(0);     opacity: 1; }
+        }
+        @keyframes slideOutToLeft {
+            from { transform: translateX(0);    opacity: 1; }
+            to   { transform: translateX(-100%); opacity: 0; }
+        }
+        @keyframes slideOutToRight {
+            from { transform: translateX(0);   opacity: 1; }
+            to   { transform: translateX(100%); opacity: 0; }
+        }
+        .screen.anim-enter-right { animation: slideInFromRight 0.42s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards; }
+        .screen.anim-enter-left { animation: slideInFromLeft 0.42s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards; }
+        .screen.anim-exit-left { animation: slideOutToLeft 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+        .screen.anim-exit-right { animation: slideOutToRight 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+
+        /* 启动页 - 天空动态背景 */
+        .home-screen {
+            background: linear-gradient(145deg, #f0f5fe 0%, #ffffff 100%);
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* 云朵 canvas 背景层 */
+        #skyCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .home-content {
+            text-align: center;
+            z-index: 2;
+            padding: 2rem;
+            position: relative;
+        }
+        .fly-btn-wrap {
+            margin-bottom: 2rem;
+        }
+        .fly-btn {
+            background: linear-gradient(135deg, #1e2b3c 0%, var(--primary) 100%);
+            border: none;
+            width: 140px;
+            height: 140px;
+            border-radius: 80px;
+            font-size: 4rem;
+            cursor: pointer;
+            transition: box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            animation: planeFloat 3s ease-in-out infinite, btnGlowPulse 2s ease-in-out infinite;
+        }
+        /* 脉冲光晕动画 */
+        @keyframes btnGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px 2px rgba(63,120,224,0.5),
+                            0 0 24px 6px rgba(63,120,224,0.3),
+                            0 12px 28px -8px rgba(63,120,224,0.4);
+            }
+            50% {
+                box-shadow: 0 0 22px 8px rgba(99,160,255,0.75),
+                            0 0 48px 18px rgba(63,120,224,0.45),
+                            0 12px 32px -4px rgba(63,120,224,0.55);
+            }
+        }
+        /* 外圈光环装饰 */
+        .fly-btn::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid rgba(99,160,255,0.35);
+            animation: ringPulse 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(1);   opacity: 0.6; }
+            50%       { transform: scale(1.08); opacity: 0.15; }
+        }
+        .fly-btn:hover {
+            animation: planeFloat 3s ease-in-out infinite;
+            box-shadow: 0 0 32px 12px rgba(99,160,255,0.85),
+                        0 0 60px 24px rgba(63,120,224,0.5),
+                        0 16px 36px -8px rgba(44,91,191,0.6);
+        }
+        /* 悬停时 SVG 飞机机翼抖动 */
+        .fly-btn:hover .plane-emoji {
+            display: inline-block;
+            animation: wingWobble 0.45s ease-in-out infinite;
+            transform-origin: center center;
+        }
+        .fly-btn:active { transform: scale(0.96); }
+        .fly-btn.takeoff {
+            animation: planeTakeoff 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+        }
+        @keyframes planeFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            30%       { transform: translateY(-12px) rotate(3deg); }
+            70%       { transform: translateY(-6px) rotate(-2deg); }
+        }
+        @keyframes planeTakeoff {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            40%  { transform: translateY(-20px) rotate(15deg) scale(1.1); opacity: 1; }
+            100% { transform: translateY(-120px) rotate(30deg) scale(0.6); opacity: 0; }
+        }
+        /* 机翼轻微抖动：快速小角度左右摇摆 + 轻微缩放模拟翼面弹动 */
+        @keyframes wingWobble {
+            0%   { transform: rotate(0deg)   scale(1);    }
+            18%  { transform: rotate(-4deg)  scale(1.04); }
+            36%  { transform: rotate(3.5deg) scale(0.97); }
+            54%  { transform: rotate(-3deg)  scale(1.03); }
+            72%  { transform: rotate(2.5deg) scale(0.98); }
+            88%  { transform: rotate(-1.5deg) scale(1.01); }
+            100% { transform: rotate(0deg)   scale(1);    }
+        }
+        .home-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1e2b3c, var(--primary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 平板/设备容器 */
+        .tablet-shell {
+            width: min(960px, 94vw);
+            flex-shrink: 0;
+        }
+        .device-mock {
+            position: relative;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg), var(--shadow-md);
+            overflow: hidden;
+            transition: all 0.2s;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+        .device-mock::before, .device-mock::after {
+            display: none !important;
+        }
+        /* 状态栏简约 */
+        .status-bar {
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 28px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-200);
+            font-family: monospace;
+        }
+        /* header 现代导航风格 - 已改为 search 🔍 */
+        .app-header {
+            background: var(--white);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .app-header h3 {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--gray-900);
+            letter-spacing: -0.3px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 真实搜索框 */
+        /* 搜索框 - 现代圆角胶囊样式 */
+        .search-wrap {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #f9f9fb;
+            border: 1.5px solid #e8e8ed;
+            border-radius: 30px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .search-wrap:focus-within {
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.08);
+        }
+        .search-icon-svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #9ca3af;
+            pointer-events: none;
+        }
+        .search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            padding: 10px 12px 10px 42px;
+            outline: none;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+        .search-input::placeholder { color: #a1a1a8; font-weight: 400; }
+        .search-clear {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: none;
+            border-radius: 20px;
+            width: 26px;
+            height: 26px;
+            margin-right: 8px;
+            transition: 0.2s;
+        }
+        .search-clear:hover { color: var(--gray-700); background: #eef2f6; }
+        .search-clear.visible { display: flex; align-items: center; justify-content: center; }
+
+        /* 天气迷你组件 - grid 内联，与机场图标并排 */
+        /* 天气卡片 - 占2格宽，横向排布，放在机场右侧 */
+        .weather-mini {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff, #e0f2fe);
+            border: 1.5px solid #93c5fd;
+            border-radius: 20px;
+            padding: 16px 20px;
+            cursor: default;
+            min-width: 0;
+            transition: box-shadow 0.25s;
+            box-shadow: 0 2px 10px rgba(59,130,246,0.15);
+        }
+        .weather-mini:hover { box-shadow: 0 6px 20px rgba(59,130,246,0.22); }
+        .weather-mini .wm-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .weather-mini .wm-icon {
+            font-size: 2.6rem;
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        .weather-mini .wm-info { display: flex; flex-direction: column; gap: 2px; }
+        .weather-mini .wm-temp {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #1d4ed8;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+        .weather-mini .wm-city {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #3b82f6;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .weather-mini .wm-desc {
+            font-size: 0.6rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .weather-mini .wm-refresh {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #bfdbfe;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 0.9rem;
+            color: #2563eb;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        .weather-mini .wm-refresh:hover { background: #2563eb; color: white; transform: rotate(180deg); }
+
+        /* 无搜索结果提示 */
+        .search-empty {
+            display: none;
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 0.85rem;
+            padding: 32px 0;
+        }
+                .back-to-home-icon {
+            background: var(--primary);
+            border: 1.5px solid var(--primary);
+            color: white !important;
+            width: 42px;
+            height: 42px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary);
+            transition: all 0.2s;
+        }
+        .back-to-home-icon svg { display:block; }
+        .back-to-home-icon:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        /* 网格布局 (APP图标区域) */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(105px, 125px));
+            gap: 28px 20px;
+            padding: 32px 28px;
+            background: var(--white);
+            justify-content: center;
+        }
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.2s ease;
+        }
+        .app-icon:hover { transform: translateY(-5px); }
+        .app-icon-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: var(--gray-50);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+        .app-icon:hover .app-icon-box {
+            background: var(--white);
+            border-color: var(--primary);
+            box-shadow: 0 12px 20px -12px rgba(63,120,224,0.2);
+        }
+        .app-emoji { font-size: 2.2rem; }
+        .app-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            letter-spacing: 0.3px;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* 课程学习页面 - 视频区域做大 & 已删除核心词汇模块 */
+        .lesson-screen {
+            background: var(--gray-50);
+            padding: 2rem 1rem;
+            align-items: flex-start;
+        }
+        .lesson-card {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            border: 1px solid var(--gray-200);
+        }
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-100);
+        }
+        .lesson-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        .nav-btn {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            width: 42px;
+            height: 42px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--primary);
+        }
+        .nav-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+        /* 视频区域重新设计: 仅保留视频，并放大 */
+        .video-vocab-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 1.8rem 1rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--gray-200);
+        }
+        .video-container {
+            flex: 0 0 auto;
+            width: min(100%, 360px);
+            max-width: 380px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .vertical-video {
+            width: 100%;
+            border-radius: var(--radius-md);
+            aspect-ratio: 9 / 16;
+            object-fit: cover;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            background: #000;
+        }
+        /* 景点图片样式 */
+        .scene-image {
+            width: 100%;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            background: #f0f0f0;
+            display: block;
+        }
+        .video-container p {
+            font-size: 0.7rem;
+            margin-top: 8px;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* 词汇网格 */
+        .vocab-grid-lesson {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            margin: 1.8rem 0;
+        }
+        .vocab-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .vocab-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-2px);
+        }
+        .vocab-info h4 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: 'Noto Sans SC', sans-serif;
+            color: var(--gray-900);
+        }
+        .vocab-info p { font-size: 0.7rem; color: var(--primary); margin-top: 3px; font-weight: 500; }
+        .vocab-info small { font-size: 0.7rem; color: var(--gray-500); }
+        .speak-btn {
+            background: var(--gray-100);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 44px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--primary);
+        }
+        .speak-btn:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+            color: var(--primary-dark);
+        }
+
+        /* 对话区 */
+        .dialog-section {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            border-left: 4px solid var(--primary);
+            margin-top: 0.6rem;
+        }
+        .dialog-item {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 12px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.15s;
+        }
+        .dialog-cn { font-weight: 700; font-size: 1rem; font-family: 'Noto Sans SC', sans-serif; color: var(--gray-900); }
+        .dialog-pinyin { font-size: 0.7rem; color: var(--primary); margin-top: 4px; }
+        .dialog-id { font-size: 0.8rem; color: var(--gray-600); margin-top: 8px; border-top: 1px dashed var(--gray-200); padding-top: 6px; }
+        /* 对话朗读按钮布局 */
+        .dialog-item { display: flex; align-items: flex-start; gap: 10px; }
+        .dialog-body { flex: 1; }
+        .dialog-speak-btn {
+            flex-shrink: 0;
+            background: none;
+            border: 1.5px solid var(--primary);
+            border-radius: 50%;
+            width: 34px; height: 34px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+            margin-top: 2px;
+        }
+        .dialog-speak-btn:hover { background: var(--primary); color: #fff; }
+
+        .lesson-footer {
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: var(--gray-500);
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1rem;
+        }
+
+        /* ====== 配对游戏页面 ====== */
+        .game-screen {
+            background: var(--gray-50);
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            gap: 12px;
+        }
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            letter-spacing: -0.3px;
+        }
+        .game-stats {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .stat-badge {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 40px;
+            padding: 5px 14px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            box-shadow: var(--shadow-sm);
+        }
+        .stat-badge span { color: var(--primary); }
+        .game-back-btn {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary);
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .game-back-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+        /* 牌网格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        /* 单张牌 - 3D翻转容器 */
+        .mem-card {
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            perspective: 600px;
+            position: relative;
+        }
+        .card-inner {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+            border-radius: var(--radius-md);
+        }
+        .mem-card.flipped .card-inner,
+        .mem-card.matched .card-inner { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            font-family: 'Noto Sans SC', 'Inter', sans-serif;
+            padding: 8px;
+            text-align: center;
+            line-height: 1.3;
+        }
+        /* 牌背面 */
+        .card-back {
+            background: var(--primary);
+            background-image: linear-gradient(135deg, #3f78e0 0%, #5f8eec 100%);
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+        .card-back::after {
+            content: '?';
+            font-size: 1.6rem;
+            font-weight: 800;
+            opacity: 0.85;
+        }
+        /* 牌正面 */
+        .card-front {
+            transform: rotateY(180deg);
+            background: var(--white);
+            box-shadow: var(--shadow-md);
+            border: 2px solid var(--gray-200);
+            flex-direction: column;
+            gap: 4px;
+        }
+        .card-front.type-han {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        .card-front.type-arti {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+        /* 匹配成功 */
+        .mem-card.matched .card-front {
+            background: linear-gradient(135deg, #e8f8f0, #d0f2e2);
+            border-color: #4caf8a;
+            color: #1a6644;
+        }
+        .mem-card.matched .card-back { background: #4caf8a; }
+        /* 错误闪烁 */
+        .mem-card.wrong .card-front {
+            background: #fff0f0;
+            border-color: #e06767;
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%,100% { transform: rotateY(180deg) translateX(0); }
+            25%      { transform: rotateY(180deg) translateX(-6px); }
+            75%      { transform: rotateY(180deg) translateX(6px); }
+        }
+        /* playing时显示牌面和统计 */
+        .game-screen:not(.playing) .card-grid  { display: none; }
+        .game-screen.playing       .card-grid  { display: grid; }
+        .game-screen:not(.playing) .game-stats { opacity: 0; pointer-events: none; }
+
+        /* 练习题 */
+        .practice-section {
+            margin: 16px 0 8px;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border: 1.5px solid #86efac;
+            border-radius: 18px;
+            padding: 20px 22px;
+        }
+        .practice-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #166534;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .practice-q {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .practice-q .q-cn { font-size: 1.05rem; color: #1e40af; font-weight: 800; }
+        .practice-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .practice-opt {
+            background: white;
+            border: 1.5px solid #d1fae5;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            color: #374151;
+            transition: all 0.18s;
+        }
+        .practice-opt:hover { border-color: #34d399; background: #f0fdf4; transform: translateX(3px); }
+        .practice-opt.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .practice-opt.correct::after { content: " ✅"; }
+        .practice-opt.wrong   { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .practice-opt.wrong::after   { content: " ❌"; }
+        .practice-opt:disabled { cursor: not-allowed; pointer-events: none; }
+        .practice-feedback {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: none;
+        }
+        .practice-feedback.show { display: block; }
+        .practice-feedback.ok  { background: #dcfce7; color: #166534; }
+        .practice-feedback.no  { background: #fee2e2; color: #991b1b; }
+        .practice-next {
+            margin-top: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.3em 3em;
+            border-radius: 45px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease 0s;
+            outline: none;
+        }
+        .practice-next:hover {
+            background: #1a5bbf;
+            box-shadow: 0px 15px 20px rgba(63, 120, 224, 0.4);
+            transform: translateY(-7px);
+        }
+        .practice-next:active { transform: translateY(-1px); }
+        .practice-next.show { display: inline-block; }
+        .practice-score {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        /* 胜利覆盖层 */
+        .win-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .win-overlay.show { display: flex; }
+        .win-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 40px 48px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            max-width: 340px;
+            width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.34,1.56,.64,1);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+        .win-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+        .win-title { font-size: 1.5rem; font-weight: 800; color: var(--gray-900); margin-bottom: 6px; }
+        .win-sub   { font-size: 0.9rem; color: var(--gray-500); margin-bottom: 24px; }
+        .win-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.3em 3em;
+            border-radius: 45px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease 0s;
+            outline: none;
+            margin: 0 6px;
+        }
+        .win-btn:hover {
+            background: #1a5bbf;
+            box-shadow: 0px 15px 20px rgba(63, 120, 224, 0.4);
+            transform: translateY(-7px);
+        }
+        .win-btn:active { transform: translateY(-1px); }
+        .win-btn.secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        .win-btn.secondary:hover {
+            background: var(--gray-200);
+            box-shadow: 0px 15px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-7px);
+        }
+        @media (max-width: 680px) {
+            .apps-grid { gap: 18px; padding: 24px 16px; grid-template-columns: repeat(auto-fill, minmax(90px, 105px)); }
+            .lesson-card { padding: 1.2rem; }
+            .video-vocab-row { padding: 1rem; }
+            .video-container { max-width: 280px; }
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--gray-100); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* ===== 暗黑模式主题 ===== */
+        [data-theme="dark"] {
+            --primary: #5b94f5;
+            --primary-dark: #3f78e0;
+            --primary-light: #1a2744;
+            --primary-soft: #1a2744;
+            --accent: #7cabf7;
+            --gray-50: #0f1117;
+            --gray-100: #181c27;
+            --gray-200: #242938;
+            --gray-500: #8896a9;
+            --gray-700: #b8c6d6;
+            --gray-900: #e8eef5;
+            --white: #1c2130;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.2);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.15);
+            --shadow-lg: 0 20px 35px -12px rgba(0,0,0,0.4);
+        }
+
+        /* 暗黑：body 背景 */
+        [data-theme="dark"] body { background: #0f1117; color: #e8eef5; }
+        [data-theme="dark"] .screen { background: #0f1117; }
+
+        /* 暗黑：首页 */
+        [data-theme="dark"] .home-screen { background: linear-gradient(145deg, #0d1526 0%, #141a2e 100%) !important; }
+        [data-theme="dark"] .home-content h2 { color: #e8eef5; background: linear-gradient(135deg, #a8c0f0, #5b94f5); -webkit-background-clip: text; background-clip: text; }
+
+        /* 暗黑：设备外壳 */
+        [data-theme="dark"] .tablet-shell { background: #1a2133; border-color: #2e3a52; }
+        [data-theme="dark"] .device-mock  { background: #181c27; border-color: #2a3448; }
+        [data-theme="dark"] .status-bar   { background: #141924; color: #8896a9; }
+
+        /* 暗黑：顶栏 / 搜索 */
+        [data-theme="dark"] .app-header   { background: #1c2130; border-bottom-color: #242938; }
+        [data-theme="dark"] .search-wrap  { background: #242938; border-color: #2e3a52; }
+        [data-theme="dark"] .search-wrap:focus-within { border-color: #5b94f5; }
+        [data-theme="dark"] .search-input { background: transparent; color: #e8eef5; }
+        [data-theme="dark"] .search-input::placeholder { color: #5a6678; }
+        [data-theme="dark"] .search-icon-svg { color: #5a6678; }
+        [data-theme="dark"] .search-clear { color: #5a6678; }
+
+        /* 暗黑：App 图标 */
+        [data-theme="dark"] .app-icon-box { background: #242938; border-color: #2e3a52; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        [data-theme="dark"] .app-icon:hover .app-icon-box { background: #2a3448; border-color: #5b94f5; }
+        [data-theme="dark"] .app-label    { color: #b8c6d6; }
+
+        /* 暗黑：天气卡片 */
+        [data-theme="dark"] .weather-mini { background: linear-gradient(135deg, #1a2744, #1e2d50, #162844); border-color: #2e4272; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+        [data-theme="dark"] .weather-mini .wm-temp { color: #7cabf7; }
+        [data-theme="dark"] .weather-mini .wm-city { color: #5b94f5; }
+        [data-theme="dark"] .weather-mini .wm-desc { color: #8896a9; }
+        [data-theme="dark"] .weather-mini .wm-refresh { background: rgba(91,148,245,0.12); border-color: #2e4272; color: #7cabf7; }
+
+        /* 暗黑：课程卡片 */
+        [data-theme="dark"] .lesson-screen { background: #0f1117 !important; }
+        [data-theme="dark"] .lesson-card   { background: #1c2130; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+        [data-theme="dark"] .lesson-header { border-bottom-color: #242938; }
+        [data-theme="dark"] #lessonTitle   { color: #e8eef5; }
+        [data-theme="dark"] .nav-btn       { background: #242938; border-color: #2e3a52; color: #b8c6d6; }
+        [data-theme="dark"] .nav-btn:hover { background: #2e3a52; color: #e8eef5; }
+        [data-theme="dark"] .lesson-footer { color: #5a6678; border-top-color: #242938; }
+
+        /* 暗黑：对话泡泡 */
+        [data-theme="dark"] .dialog-bubble { background: #242938; border-color: #2e3a52; }
+        [data-theme="dark"] .dialog-cn     { color: #7cabf7; }
+        [data-theme="dark"] .dialog-pinyin { color: #8896a9; }
+        [data-theme="dark"] .dialog-id     { color: #6a7a8e; border-top-color: #2e3a52; }
+        [data-theme="dark"] .speak-btn     { color: #5b94f5; }
+        [data-theme="dark"] .speak-btn:hover { background: #2a3448; }
+
+        /* 暗黑：练习题 */
+        [data-theme="dark"] .practice-section { background: linear-gradient(135deg, #0e1f12, #132218); border-color: #1f4028; }
+        [data-theme="dark"] .practice-title   { color: #4ade80; }
+        [data-theme="dark"] .practice-q       { color: #d1e8ff; }
+        [data-theme="dark"] .practice-q .q-cn { color: #7cabf7; }
+        [data-theme="dark"] .practice-opt     { background: #1c2130; border-color: #1f4028; color: #b8c6d6; }
+        [data-theme="dark"] .practice-opt:hover { border-color: #22c55e; background: #0e1f12; }
+        [data-theme="dark"] .practice-opt.correct { background: #0e2016; border-color: #22c55e; color: #4ade80; }
+        [data-theme="dark"] .practice-opt.wrong   { background: #1e1015; border-color: #ef4444; color: #f87171; }
+        [data-theme="dark"] .practice-feedback.ok { background: #0e2016; color: #4ade80; }
+        [data-theme="dark"] .practice-feedback.no { background: #1e1015; color: #f87171; }
+        [data-theme="dark"] .practice-score       { color: #5a6678; }
+
+        /* 暗黑：视频区域 */
+        [data-theme="dark"] .video-container p { color: #5a6678; }
+
+        /* 暗黑：游戏页 */
+        [data-theme="dark"] .game-screen    { background: #0f1117 !important; }
+        [data-theme="dark"] .game-container { background: #1c2130; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+        [data-theme="dark"] .game-header    { border-bottom-color: #242938; }
+        [data-theme="dark"] .game-title     { color: #e8eef5; }
+        [data-theme="dark"] .stat-badge     { background: #242938; color: #b8c6d6; }
+        [data-theme="dark"] .game-card      { background: #242938; border-color: #2e3a52; color: #e8eef5; }
+        [data-theme="dark"] .game-card:hover  { background: #2a3448; border-color: #5b94f5; }
+        [data-theme="dark"] .game-card.flipped { background: linear-gradient(135deg, #1a2744, #2e4272); border-color: #5b94f5; color: #7cabf7; }
+        [data-theme="dark"] .game-card.matched { background: linear-gradient(135deg, #0e2016, #132218); border-color: #22c55e; color: #4ade80; }
+        [data-theme="dark"] .game-back-btn  { background: #242938; border-color: #2e3a52; color: #b8c6d6; }
+
+        /* 暗黑：返回首页按钮 */
+        [data-theme="dark"] .back-to-home-icon { background: #3f78e0; border-color: #2c5bbf; }
+
+        /* 暗黑：搜索无结果 */
+        [data-theme="dark"] .search-empty { color: #5a6678; }
+
+        /* 暗黑：胜利覆盖层 */
+        [data-theme="dark"] .win-overlay { background: rgba(15,17,23,0.92); }
+        [data-theme="dark"] .win-box     { background: #1c2130; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+        [data-theme="dark"] .win-title   { color: #e8eef5; }
+        [data-theme="dark"] .win-sub     { color: #8896a9; }
+
+        /* 主题切换按钮样式 */
+        .theme-toggle-btn {
+            background: var(--gray-100);
+            border: 1.5px solid var(--gray-200);
+            color: var(--gray-700);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.25s;
+            margin-left: 8px;
+            font-size: 1rem;
+        }
+        .theme-toggle-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); transform: rotate(20deg); }
+        [data-theme="dark"] .theme-toggle-btn { background: #242938; border-color: #2e3a52; color: #f0c040; }
+        [data-theme="dark"] .theme-toggle-btn:hover { background: #2e3a52; border-color: #f0c040; color: #f5d060; }
+
+
+        /* ===== 主题色选择器 ===== */
+        .color-picker-btn {
+            background: var(--gray-100);
+            border: 1.5px solid var(--gray-200);
+            color: var(--gray-700);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.25s;
+            margin-left: 6px;
+            font-size: 1rem;
+            position: relative;
+        }
+        .color-picker-btn:hover { background: var(--primary-light); border-color: var(--primary); transform: rotate(15deg); }
+        [data-theme="dark"] .color-picker-btn { background: #242938; border-color: #2e3a52; color: #c8d6e8; }
+        [data-theme="dark"] .color-picker-btn:hover { background: #2e3a52; border-color: var(--primary); }
+
+        .color-panel {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: var(--white);
+            border: 1.5px solid var(--gray-200);
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+            z-index: 9999;
+            min-width: 180px;
+            display: none;
+        }
+        .color-panel.open { display: block; animation: fadeInDown 0.18s ease; }
+        @keyframes fadeInDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+        [data-theme="dark"] .color-panel { background: #1c2130; border-color: #2e3a52; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+
+        .color-panel-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+        .color-swatches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .color-swatch:hover { transform: scale(1.15); }
+        .color-swatch.active { border-color: var(--gray-900); }
+        .color-swatch.active::after {
+            content: "✓";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        [data-theme="dark"] .color-swatch.active { border-color: white; }
+
+        /* 色板颜色 */
+        .swatch-blue   { background: #3f78e0; }
+        .swatch-green  { background: #16a34a; }
+        .swatch-purple { background: #7c3aed; }
+        .swatch-yellow { background: #d97706; }
+        .swatch-pink   { background: #db2777; }
+        .swatch-teal   { background: #0d9488; }
+        .swatch-red    { background: #dc2626; }
+        .swatch-indigo { background: #4338ca; }
+
+        /* 选色器 wrapper（用于相对定位弹窗） */
+        .color-picker-wrap { position: relative; display: flex; }
+
+
+        /* ===== 底部工具栏 & 反馈 ===== */
+        .bottom-toolbar { background: var(--white); }
+        [data-theme="dark"] .bottom-toolbar { border-top-color: #242938 !important; }
+
+        /* ===== 底部液态水波反馈入口按钮 ===== */
+        .liquid-feedback-btn {
+            position: relative;
+            padding: 10px 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            text-transform: uppercase;
+            overflow: hidden;
+            border-radius: 40px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .liquid-feedback-btn span {
+            position: relative;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            letter-spacing: 6px;
+            z-index: 1;
+            font-size: 0.75rem;
+            font-weight: 700;
+            pointer-events: none;
+        }
+        .liquid-feedback-btn .liquid {
+            position: absolute;
+            top: -80px;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: #4973ff;
+            box-shadow: inset 0 0 50px rgba(0,0,0,.5);
+            transition: .5s;
+            pointer-events: none;
+        }
+        .liquid-feedback-btn .liquid::after,
+        .liquid-feedback-btn .liquid::before {
+            content: '';
+            width: 200%;
+            height: 200%;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+            background: #fff;
+        }
+        .liquid-feedback-btn .liquid::before {
+            border-radius: 45%;
+            background: rgba(20,20,20,1);
+            animation: liquidAnimate 5s linear infinite;
+        }
+        .liquid-feedback-btn .liquid::after {
+            border-radius: 40%;
+            background: rgba(20,20,20,.5);
+            animation: liquidAnimate 10s linear infinite;
+        }
+        .liquid-feedback-btn:hover .liquid { top: -120px; }
+
+        .feedback-panel {
+            background: var(--white);
+            animation: slideUpFeedback 0.22s ease;
+        }
+        @keyframes slideUpFeedback { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        [data-theme="dark"] .feedback-panel { border-top-color: #242938 !important; background: #1c2130; }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gray-700);
+            margin-bottom: 8px;
+        }
+        [data-theme="dark"] .feedback-header { color: #b8c6d6; }
+        .feedback-close {
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .feedback-close:hover { background: var(--gray-100); }
+        [data-theme="dark"] .feedback-close:hover { background: #2e3a52; }
+
+        .feedback-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--gray-50);
+            border: 1.5px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            color: var(--gray-900);
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .feedback-textarea:focus { border-color: var(--primary); }
+        [data-theme="dark"] .feedback-textarea { background: #242938; border-color: #2e3a52; color: #e8eef5; }
+        [data-theme="dark"] .feedback-textarea::placeholder { color: #5a6678; }
+
+        /* ===== 液态水波反馈按钮 (www.lingdaima.com 风格) ===== */
+        .feedback-submit {
+            position: relative;
+            padding: 14px 36px;
+            display: inline-block;
+            text-decoration: none;
+            text-transform: uppercase;
+            overflow: hidden;
+            border-radius: 40px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        .feedback-submit:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .feedback-submit span {
+            position: relative;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            letter-spacing: 8px;
+            z-index: 1;
+            font-size: 0.82rem;
+            font-weight: 700;
+            pointer-events: none;
+        }
+        .feedback-submit .liquid {
+            position: absolute;
+            top: -80px;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: #4973ff;
+            box-shadow: inset 0 0 50px rgba(0,0,0,.5);
+            transition: .5s;
+            pointer-events: none;
+        }
+        .feedback-submit .liquid::after,
+        .feedback-submit .liquid::before {
+            content: '';
+            width: 200%;
+            height: 200%;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+            background: #fff;
+        }
+        .feedback-submit .liquid::before {
+            border-radius: 45%;
+            background: rgba(20,20,20,1);
+            animation: liquidAnimate 5s linear infinite;
+        }
+        .feedback-submit .liquid::after {
+            border-radius: 40%;
+            background: rgba(20,20,20,.5);
+            animation: liquidAnimate 10s linear infinite;
+        }
+        .feedback-submit:hover .liquid,
+        .feedback-submit:not(:disabled):hover .liquid { top: -120px; }
+        @keyframes liquidAnimate {
+            0%   { transform: translate(-50%, -75%) rotate(0deg); }
+            100% { transform: translate(-50%, -75%) rotate(360deg); }
+        }
+        .feedback-ok { font-size: 0.8rem; color: #16a34a; font-weight: 600; }
+        [data-theme="dark"] .feedback-ok { color: #4ade80; }
+
+        .feedback-history {
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .feedback-item {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 7px 10px;
+            margin-bottom: 5px;
+            font-size: 0.74rem;
+            color: var(--gray-700);
+            border-left: 3px solid var(--primary);
+        }
+        [data-theme="dark"] .feedback-item { background: #242938; color: #b8c6d6; }
+        .feedback-item-time { font-size: 0.68rem; color: var(--gray-500); margin-top: 2px; }
+
+    </style>
+</head>
+<body>
+
+<!-- LAYAR 1: 启动按钮现代风格 -->
+<div id="homeScreen" class="screen home-screen">
+    <canvas id="skyCanvas"></canvas>
+    <div class="home-content">
+        <div class="fly-btn-wrap">
+            <button class="fly-btn" id="startBtn">
+                <span class="plane-emoji">✈️</span>
+            </button>
+        </div>
+        <h2>Mulai Petualangan</h2>
+    </div>
+</div>
+
+<!-- LAYAR 2: 设备模拟器 -->
+<div id="appScreen" class="screen app-screen hidden">
+    <div class="tablet-shell">
+        <div class="device-mock">
+            <div class="status-bar">
+                <span id="timeLabel">9:41</span>
+                <span>📶 <span id="batteryIcon">🔋</span><span id="batteryPct">87%</span></span>
+            </div>
+            <div class="app-header">
+                <div class="search-wrap">
+                    <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><line x1="21" y1="21" x2="15.8" y2="15.8"/></svg>
+                    <input class="search-input" id="appSearchInput" placeholder="search" autocomplete="off">
+                    <button class="search-clear" id="searchClear">✕</button>
+                </div>
+            </div>
+            <canvas id="decoCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;border-radius:inherit;"></canvas>
+            <div class="apps-grid" id="appsGrid" style="position:relative;z-index:1;"><div class="search-empty" id="searchEmpty">😕 没有匹配的功能</div></div>
+            <div class="bottom-toolbar" style="position:relative;z-index:2;padding:10px 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--gray-200);">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <button class="liquid-feedback-btn" id="feedbackToggleBtn" title="发送反馈">
+                        <span>反馈</span>
+                        <div class="liquid"></div>
+                    </button>
+                    <div class="color-picker-wrap" style="position:relative;">
+                        <button class="color-picker-btn" id="colorPickerBtn" title="选择主题色" aria-label="color theme"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.2-.64-1.64a.285.285 0 0 1 .21-.48H16c3.31 0 6-2.69 6-6C22 6.04 17.51 2 12 2zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 8 6.5 8 8 8.67 8 9.5 7.33 11 6.5 11zm3-4C8.67 7 8 6.33 8 5.5S8.67 4 9.5 4s1.5.67 1.5 1.5S10.33 7 9.5 7zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4 14.5 4s1.5.67 1.5 1.5S15.33 7 14.5 7zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 8 17.5 8s1.5.67 1.5 1.5S18.33 11 17.5 11z"/></svg></button>
+                        <div class="color-panel" id="colorPanel" style="bottom:calc(100% + 10px);top:auto;left:0;right:auto;">
+                            <div class="color-panel-title">🎨 Pilih Warna Tema</div>
+                            <div class="color-swatches">
+                                <div class="color-swatch swatch-blue"   data-color="blue"   title="Biru"></div>
+                                <div class="color-swatch swatch-green"  data-color="green"  title="Hijau"></div>
+                                <div class="color-swatch swatch-purple" data-color="purple" title="Ungu"></div>
+                                <div class="color-swatch swatch-yellow" data-color="yellow" title="Kuning"></div>
+                                <div class="color-swatch swatch-pink"   data-color="pink"   title="Merah muda"></div>
+                                <div class="color-swatch swatch-teal"   data-color="teal"   title="Toska"></div>
+                                <div class="color-swatch swatch-red"    data-color="red"    title="Merah"></div>
+                                <div class="color-swatch swatch-indigo" data-color="indigo" title="Nila"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="theme-toggle-btn" id="themeToggleBtn" title="切换明暗主题" aria-label="toggle theme"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg></button>
+                </div>
+                <button class="back-to-home-icon" id="backToHomeIcon" title="Kembali ke Beranda"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+            </div>
+            <div class="feedback-panel" id="feedbackPanel" style="display:none;position:relative;z-index:2;padding:12px 18px;border-top:1px solid var(--gray-200);">
+                <div class="feedback-header">
+                    <span>💬 Kirim Masukan / 发送反馈</span>
+                    <button class="feedback-close" id="feedbackClose">✕</button>
+                </div>
+                <textarea class="feedback-textarea" id="feedbackText" placeholder="Tulis masukan Anda... / 写下您的反馈..." rows="3"></textarea>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                    <button class="feedback-submit" id="feedbackSubmit">
+                        <span>反馈</span>
+                        <div class="liquid"></div>
+                    </button>
+                    <span class="feedback-ok" id="feedbackOk" style="display:none;">✅ Terkirim!</span>
+                </div>
+                <div class="feedback-history" id="feedbackHistory"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LAYAR 3: 课程学习 -->
+<div id="lessonScreen" class="screen lesson-screen hidden">
+    <div class="lesson-card">
+        <div class="lesson-header">
+            <h2 id="lessonTitle"></h2>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="backToAppsBtn">←</button>
+            </div>
+        </div>
+        <div id="videoVocabRow" class="video-vocab-row"></div>
+        <div id="lessonVocabFull"></div>
+        <div id="lessonDialog"></div>
+        <div id="lessonPractice"></div>
+        <footer class="lesson-footer">🔊 点击单词喇叭，聆听标准中文发音</footer>
+    </div>
+</div>
+
+<!-- LAYAR 4: 配对记忆游戏 -->
+<div id="gameScreen" class="screen game-screen hidden">
+    <div class="game-container">
+        <div class="game-header">
+            <button class="game-back-btn" id="gameBackBtn">←</button>
+            <div class="game-title" id="gameTitle">🎮 配对游戏 · Game</div>
+            <div class="game-stats">
+                <div class="stat-badge">步数 <span id="moveCount">0</span></div>
+                <div class="stat-badge">⏱ <span id="timerCount">0</span>s</div>
+            </div>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+    </div>
+</div>
+
+<!-- 胜利弹窗 -->
+<div class="win-overlay" id="winOverlay">
+    <div class="win-card">
+        <div class="win-emoji">🎉</div>
+        <div class="win-title">Selamat!</div>
+        <div class="win-sub" id="winMsg">全部配对成功！</div>
+        <div>
+            <button class="win-btn" id="winReplay">再玩一局</button>
+            <button class="win-btn secondary" id="winBack">返回主页</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== 课程数据 ====================
+    // 合并景点(wisata)与购票(app_ticket)：保留景点名称，增加购票词汇和对话
+    const dataBySituation = {
+        airport: { name: "✈️ 机场 · Bandara",
+            vocab: [
+                { han: "机场", pinyin: "jī chǎng", arti: "Bandara" }, { han: "护照", pinyin: "hù zhào", arti: "Paspor" },
+                { han: "登机牌", pinyin: "dēng jī pái", arti: "Boarding pass" }, { han: "行李", pinyin: "xíng li", arti: "Bagasi" },
+                { han: "安检", pinyin: "ān jiǎn", arti: "Pemeriksaan keamanan" }, { han: "登机口", pinyin: "dēng jī kǒu", arti: "Gerbang keberangkatan" }
+            ],
+            dialogs: [
+                { cn: "您好，请出示您的护照和机票。", pinyin: "Nín hǎo, qǐng chūshì nín de hùzhào hé jīpiào.", id: "Halo, tolong tunjukkan paspor dan tiket pesawat Anda." },
+                { cn: "这是我的护照。我有一个行李要托运。", pinyin: "Zhè shì wǒ de hùzhào. Wǒ yǒu yī gè xíngli yào tuōyùn.", id: "Ini paspor saya. Saya punya satu koper untuk didaftarkan." },
+                { cn: "请把行李放在传送带上。", pinyin: "Qǐng bǎ xíngli fàng zài chuánsòng dài shàng.", id: "Tolong letakkan koper di ban berjalan." },
+                { cn: "这是您的登机牌，登机口在B23。", pinyin: "Zhè shì nín de dēngjīpái, dēngjīkǒu zài B23.", id: "Ini boarding pass Anda, gerbang B23." }
+            ]
+        },
+        mrt: { name: "🚇 地铁 · MRT", vocab: [ { han: "地铁", pinyin: "dì tiě", arti: "MRT" },{ han: "站台", pinyin: "zhàn tái", arti: "Peron" },{ han: "线路", pinyin: "xiàn lù", arti: "Jalur" },{ han: "换乘", pinyin: "huàn chéng", arti: "Transfer" },{ han: "出口", pinyin: "chū kǒu", arti: "Pintu keluar" },{ han: "一卡通", pinyin: "yī kǎ tōng", arti: "Kartu multi-trip" } ], dialogs: [ { cn: "打扰一下，去故宫坐几号线？", pinyin: "Dǎrǎo yīxià, qù Gùgōng zuò jǐ hào xiàn?", id: "Permisi, ke Istana Lama naik jalur berapa?" },{ cn: "您坐2号线，到前门站下车。", pinyin: "Nín zuò èr hào xiàn, dào Qiánmén zhàn xià chē.", id: "Naik jalur 2, turun di stasiun Qianmen." } ] },
+        hotel: { name: "🏨 酒店 · Hotel", vocab: [ { han: "酒店", pinyin: "jiǔ diàn", arti: "Hotel" },{ han: "预订", pinyin: "yù dìng", arti: "Reservasi" },{ han: "前台", pinyin: "qián tái", arti: "Resepsionis" },{ han: "房卡", pinyin: "fáng kǎ", arti: "Kartu kamar" },{ han: "无线网络", pinyin: "wú xiàn wǎng luò", arti: "WiFi" },{ han: "行李寄存", pinyin: "xíng li jì cún", arti: "Titip bagasi" } ], dialogs: [ { cn: "下午好，您有预订吗？", pinyin: "Xiàwǔ hǎo, nín yǒu yùdìng ma?", id: "Selamat sore, apakah Anda sudah reservasi?" },{ cn: "有，我订了一间双人房。", pinyin: "Yǒu, wǒ dìng le yī jiān shuāngrén fáng.", id: "Sudah, saya pesan satu kamar double." },{ cn: "这是您的房卡，房间在506。", pinyin: "Zhè shì nín de fángkǎ, fángjiān zài wǔ líng liù.", id: "Ini kartu kamar Anda, kamar 506." } ] },
+        restaurant: { name: "🍱 餐厅 · Restoran", vocab: [ { han: "餐厅", pinyin: "cān tīng", arti: "Restoran" },{ han: "菜单", pinyin: "cài dān", arti: "Menu" },{ han: "点菜", pinyin: "diǎn cài", arti: "Pesan makanan" },{ han: "素食", pinyin: "sù shí", arti: "Vegetarian" },{ han: "账单", pinyin: "zhàng dān", arti: "Tagihan" },{ han: "筷子", pinyin: "kuài zi", arti: "Sumpit" },{ han: "猪肉", pinyin: "zhū ròu", arti: "Daging babi" },{ han: "清真", pinyin: "qīng zhēn", arti: "Halal" },{ han: "有猪肉吗", pinyin: "yǒu zhū ròu ma", arti: "Ada babi?" },{ han: "我是穆斯林", pinyin: "wǒ shì mù sī lín", arti: "Saya muslim" },{ han: "不含酒精", pinyin: "bù hán jiǔ jīng", arti: "Tanpa alkohol" } ], dialogs: [ { cn: "您好，您想吃点什么？", pinyin: "Nín hǎo, nín xiǎng chī diǎn shénme?", id: "Halo, mau pesan apa?" },{ cn: "我想点一份炒饭，不要放猪肉。", pinyin: "Wǒ xiǎng diǎn yī fèn chǎofàn, bùyào fàng zhūròu.", id: "Saya mau nasi goreng, jangan pakai babi." },{ cn: "买单，谢谢。", pinyin: "Mǎidān, xièxie.", id: "Minta bill, terima kasih." },{ cn: "请问，这个菜有猪肉吗？", pinyin: "Qǐngwèn, zhège cài yǒu zhūròu ma?", id: "Permisi, menu ini ada babi?" },{ cn: "我是穆斯林，请问有清真食品吗？", pinyin: "Wǒ shì Mùsīlín, qǐngwèn yǒu Qīngzhēn shípǐn ma?", id: "Saya muslim, ada makanan halal?" } ] },
+        // 景点 + 购票合并：词汇和对话合并，保留景点名称
+        wisata: { name: "🏯 景点+购票 · Wisata & Tiket", 
+            vocab: [
+                { han: "景点", pinyin: "jǐng diǎn", arti: "Objek wisata" },{ han: "门票", pinyin: "mén piào", arti: "Tiket masuk" },{ han: "开放时间", pinyin: "kāi fàng shí jiān", arti: "Jam buka" },{ han: "导游", pinyin: "dǎo yóu", arti: "Pemandu" },{ han: "拍照", pinyin: "pāi zhào", arti: "Foto" },{ han: "洗手间", pinyin: "xǐ shǒu jiān", arti: "Toilet" },
+                { han: "应用程序", pinyin: "yìng yòng chéng xù", arti: "Aplikasi" },{ han: "火车票", pinyin: "huǒ chē piào", arti: "Tiket kereta" },{ han: "支付", pinyin: "zhī fù", arti: "Pembayaran" },{ han: "支付宝", pinyin: "zhī fù bǎo", arti: "Alipay" },{ han: "电子票", pinyin: "diàn zǐ piào", arti: "Tiket elektronik" }
+            ],
+            dialogs: [
+                { cn: "你好，门票多少钱一张？", pinyin: "Nǐ hǎo, ménpiào duōshǎo qián yī zhāng?", id: "Halo, berapa harga tiket?" },
+                { cn: "成人票六十元。", pinyin: "Chéngrén piào liùshí yuán.", id: "Dewasa 60 yuan." },
+                { cn: "请问洗手间在哪里？", pinyin: "Qǐngwèn xǐshǒujiān zài nǎlǐ?", id: "Permisi, toilet di mana?" },
+                { cn: "我要买明天去上海的高铁票。", pinyin: "Wǒ yào mǎi míngtiān qù Shànghǎi de gāotiě piào.", id: "Saya mau beli tiket kereta cepat ke Shanghai besok." },
+                { cn: "可以用支付宝支付吗？", pinyin: "Kěyǐ yòng Zhīfùbǎo zhīfù ma?", id: "Bisa bayar pakai Alipay?" }
+            ]
+        },
+        foto: { name: "📸 拍照 · Foto", vocab: [ { han: "拍照", pinyin: "pāi zhào", arti: "Foto" },{ han: "帮我", pinyin: "bāng wǒ", arti: "Tolong saya" },{ han: "横着拍", pinyin: "héng zhe pāi", arti: "Horizontal" },{ han: "竖着拍", pinyin: "shù zhe pāi", arti: "Vertikal" },{ han: "背景", pinyin: "bèi jǐng", arti: "Latar belakang" },{ han: "笑一笑", pinyin: "xiào yī xiào", arti: "Senyum" } ], dialogs: [ { cn: "您好，可以帮我拍照吗？", pinyin: "Nín hǎo, kěyǐ bāng wǒ pāizhào ma?", id: "Halo, bisa bantu foto saya?" },{ cn: "请横着拍，把后面的塔拍进去。", pinyin: "Qǐng héng zhe pāi, bǎ hòumiàn de tǎ pāi jìnqù.", id: "Tolong horizontal, sertakan menara." } ] },
+        shopping: { name: "🛍️ 购物 · Belanja", vocab: [ { han: "商场", pinyin: "shāng chǎng", arti: "Mall / Pusat perbelanjaan" },{ han: "尺码", pinyin: "chǐ mǎ", arti: "Ukuran" },{ han: "试衣间", pinyin: "shì yī jiān", arti: "Kamar pas" },{ han: "刷卡", pinyin: "shuā kǎ", arti: "Gesek kartu" },{ han: "收银台", pinyin: "shōu yín tái", arti: "Kasir" },{ han: "打折", pinyin: "dǎ zhé", arti: "Diskon" },{ han: "多少钱", pinyin: "duō shǎo qián", arti: "Berapa harga" },{ han: "太贵了", pinyin: "tài guì le", arti: "Terlalu mahal" },{ han: "便宜一点", pinyin: "pián yí yī diǎn", arti: "Tambah murah" },{ han: "最后价格", pinyin: "zuì hòu jià gé", arti: "Harga akhir" },{ han: "收据", pinyin: "shōu jù", arti: "Struk / Kuitansi" },{ han: "退换", pinyin: "tuì huàn", arti: "Tukar / Retur" } ], dialogs: [ { cn: "请问，这件衣服有没有XL码？", pinyin: "Qǐngwèn, zhè jiàn yīfu yǒu méiyǒu XL mǎ?", id: "Permisi, baju ini ada ukuran XL?" },{ cn: "不好意思，XL码卖完了，只剩L码和XXL码。", pinyin: "Bù hǎo yìsi, XL mǎ mài wán le, zhǐ shèng L mǎ hé XXL mǎ.", id: "Maaf, ukuran XL sudah habis, hanya tersisa L dan XXL." },{ cn: "可以刷卡吗？", pinyin: "Kěyǐ shuā kǎ ma?", id: "Bisa gesek kartu?" },{ cn: "可以，支持银联卡和信用卡。", pinyin: "Kěyǐ, zhīchí yínlián kǎ hé xìnyòng kǎ.", id: "Bisa, kami menerima kartu UnionPay dan kartu kredit." },{ cn: "这个怎么卖？太贵了！便宜一点可以吗？", pinyin: "Zhège zěnme mài? Tài guì le! Pián yí yī diǎn kěyǐ ma?", id: "Ini dijual berapa? Mahal! Bisa lebih murah?" },{ cn: "最少八折，这已经是最后价格了。", pinyin: "Zuìshǎo bā zhé, zhè yǐjīng shì zuìhòu jiàgé le.", id: "Minimal diskon 20%, ini sudah harga terbaik." },{ cn: "有没有试衣间？我想试穿一下。", pinyin: "Yǒu méiyǒu shì yī jiān? Wǒ xiǎng shì chuān yīxià.", id: "Ada kamar pas? Saya mau coba pakai." },{ cn: "在右边，请排队等候。", pinyin: "Zài yòubiān, qǐng páiduì děnghòu.", id: "Di sebelah kanan, mohon antre." } ] },
+    };
+
+    // APP列表：删除了购票(app_ticket)，保留其他所有
+    const appList = [
+        { id: "airport", emoji: "🛫", label: "Bandara 机场" },
+        { id: "mrt", emoji: "🚇", label: "MRT 地铁" },
+        { id: "hotel", emoji: "🏢", label: "Hotel 酒店" },
+        { id: "restaurant", emoji: "🍱", label: "Restoran 餐厅" },
+        { id: "wisata", emoji: "🏯", label: "Wisata 景点+购票" },
+        { id: "foto", emoji: "📷", label: "Foto 拍照" },
+        { id: "shopping", emoji: "🛍️", label: "Belanja 购物" },
+        { id: "quiz", emoji: "🎮", label: "Game 配对游戏" }
+    ];
+
+    // ========== 对话练习题生成 (合并购票的题目到景点) ==========
+    const practiceBank = {
+        airport:[
+            {q:"Apa arti dari: 护照 (hù zhào)?", ans:"Paspor", opts:["Tiket pesawat","Paspor","Bagasi","Boarding pass"]},
+            {q:'Bagaimana cara mengatakan "boarding pass" dalam bahasa Mandarin?', ans:"登机牌", opts:["护照","行李","登机牌","安检"]},
+            {q:'Petugas berkata "登机口在B23" — artinya?', ans:"Gerbang B23", opts:["Lantai B23","Gerbang B23","Gate 23 di Terminal A","Nomor kursi B23"]}
+        ],
+        mrt:[
+            {q:"Apa arti dari: 换乘 (huàn chéng)?", ans:"Transfer", opts:["Peron","Jalur","Transfer","Keluar"]},
+            {q:'Bagaimana cara bertanya arah MRT ke suatu tempat?', ans:"打扰一下，坐几号线？", opts:["多少钱？","打扰一下，坐几号线？","请把行李放好","有预订吗？"]},
+            {q:"地铁 (dì tiě) artinya?", ans:"MRT", opts:["Taxi","Bus","MRT","Kereta bandara"]}
+        ],
+        hotel:[
+            {q:"Apa arti dari: 预订 (yù dìng)?", ans:"Reservasi", opts:["Kunci","Reservasi","WiFi","Kamar"]},
+            {q:'Cara bertanya "ada reservasi?" dalam Mandarin?', ans:"您有预订吗？", opts:["多少钱一晚？","您有预订吗？","房间在哪里？","WiFi密码多少？"]},
+            {q:"房卡 (fáng kǎ) artinya?", ans:"Kartu kamar", opts:["Kunci pintu","Kartu kamar","Nomor kamar","Resepsionis"]}
+        ],
+        restaurant:[
+            {q:"Apa arti dari: 清真 (qīng zhēn)?", ans:"Halal", opts:["Vegetarian","Halal","Pedas","Manis"]},
+            {q:'Bagaimana cara mengatakan "saya muslim"?', ans:"我是穆斯林", opts:["我不吃猪肉","我是穆斯林","请给我菜单","买单谢谢"]},
+            {q:"猪肉 (zhū ròu) artinya?", ans:"Daging babi", opts:["Daging ayam","Daging sapi","Daging babi","Daging kambing"]}
+        ],
+        wisata:[
+            {q:"Apa arti dari: 门票 (mén piào)?", ans:"Tiket masuk", opts:["Pemandu","Jam buka","Tiket masuk","Toilet"]},
+            {q:'Cara bertanya "toilet di mana?" dalam Mandarin?', ans:"洗手间在哪里？", opts:["多少钱？","洗手间在哪里？","有导游吗？","几点开放？"]},
+            {q:"导游 (dǎo yóu) artinya?", ans:"Pemandu wisata", opts:["Wisatawan","Tiket","Pemandu wisata","Pintu masuk"]},
+            {q:"Apa arti dari: 火车票 (huǒ chē piào)?", ans:"Tiket kereta", opts:["Tiket pesawat","Tiket bus","Tiket kereta","Tiket kapal"]},
+            {q:'Cara bertanya "bisa bayar dengan Alipay?"', ans:"可以用支付宝支付吗？", opts:["多少钱？","可以用支付宝支付吗？","有折扣吗？","怎么去？"]},
+            {q:"支付宝 (zhī fù bǎo) artinya?", ans:"Alipay", opts:["WeChat","Alipay","UnionPay","GoPay"]}
+        ],
+        foto:[
+            {q:"Apa arti dari: 拍照 (pāi zhào)?", ans:"Foto", opts:["Senyum","Latar belakang","Vertikal","Foto"]},
+            {q:'Cara meminta tolong difoto?', ans:"可以帮我拍照吗？", opts:["请横着拍","我要买票","可以帮我拍照吗？","请把行李放好"]},
+            {q:"横着拍 (héng zhe pāi) artinya?", ans:"Foto horizontal", opts:["Foto vertikal","Foto horizontal","Foto close-up","Foto panorama"]}
+        ],
+        shopping:[
+            {q:"这件衣服有没有XL码？——店员说XL码怎么了？", ans:"卖完了", opts:["打折了","卖完了","很受欢迎","还有很多"]},
+            {q:"Cara bertanya 'bisa gesek kartu?'", ans:"可以刷卡吗？", opts:["有折扣吗？","可以刷卡吗？","多少钱？","在哪里？"]},
+            {q:"试衣间 (shì yī jiān) artinya?", ans:"Kamar pas", opts:["Kasir","Kamar pas","Gudang","Pintu masuk"]},
+            {q:"打折 (dǎ zhé) artinya?", ans:"Diskon", opts:["Mahal","Gratis","Diskon","Bayar"]},
+            {q:"便宜一点 (pián yí yī diǎn) artinya?", ans:"Tambah murah sedikit", opts:["Harga akhir","Tidak jadi beli","Tambah murah sedikit","Ada diskon?"]},
+            {q:"Apa yang dikatakan kasir: '支持银联卡和信用卡'?", ans:"Menerima UnionPay & kartu kredit", opts:["Hanya cash","Menerima UnionPay & kartu kredit","Hanya Alipay","Tidak bisa gesek kartu"]}
+        ]
+    };
+
+    let practiceState = { current: 0, score: 0, total: 0, answered: false };
+
+    function renderPractice(lessonId){
+        const bank = practiceBank[lessonId];
+        const container = document.getElementById("lessonPractice");
+        if(!bank || !container){ if(container) container.innerHTML=""; return; }
+        practiceState = { current: 0, score: 0, total: bank.length, answered: false };
+        renderQuestion(bank, container);
+    }
+
+    function renderQuestion(bank, container){
+        const i = practiceState.current;
+        if(i >= bank.length){
+            const pct = Math.round(practiceState.score/bank.length*100);
+            const emoji = pct===100?"🏆":pct>=66?"🌟":"💪";
+            container.innerHTML=`<div class="practice-section"><div class="practice-title">✏️ Latihan Percakapan</div><div style="text-align:center;padding:20px 0"><div style="font-size:2.5rem">${emoji}</div><div style="font-size:1.1rem;font-weight:800;color:#166534;margin:8px 0">Skor: ${practiceState.score}/${bank.length} (${pct}%)</div><div style="font-size:0.8rem;color:#64748b">${pct===100?"Sempurna! Kamu menguasai semua!":pct>=66?"Bagus! Terus berlatih!":"Jangan menyerah, coba lagi!"}</div></div><button class="practice-next show" onclick="practiceState={current:0,score:0,total:${bank.length},answered:false};renderQuestion(practiceBank[currentLessonId],document.getElementById('lessonPractice'))">🔄 Ulangi Latihan</button></div>`;
+            return;
+        }
+        const q = bank[i];
+        const shuffled = [...q.opts].sort(()=>Math.random()-0.5);
+        let optHtml = shuffled.map((o,idx)=>`<button class="practice-opt" data-ans="${o}" onclick="checkAnswer(this,'${q.ans.replace(/'/g,"\'")}',${bank.length})">${String.fromCharCode(65+idx)}. ${o}</button>`).join('');
+        container.innerHTML=`<div class="practice-section"><div class="practice-title">✏️ Latihan Percakapan <span style="font-size:0.75rem;font-weight:500;color:#166534;margin-left:auto">${i+1}/${bank.length}</span></div><div class="practice-q"><span style="color:#64748b;font-size:0.75rem">Pertanyaan ${i+1}:</span><br>${q.q}</div><div class="practice-options">${optHtml}</div><div class="practice-feedback" id="practiceFeedback"></div><button class="practice-next" id="practiceNext" onclick="practiceState.current++;practiceState.answered=false;renderQuestion(practiceBank[currentLessonId],document.getElementById('lessonPractice'))">Pertanyaan Berikutnya →</button><div class="practice-score">Skor: ${practiceState.score}/${i}</div></div>`;
+    }
+
+    function checkAnswer(btn, correct, total){
+        if(practiceState.answered) return;
+        practiceState.answered = true;
+        const opts = document.querySelectorAll(".practice-opt");
+        opts.forEach(o=>{ o.disabled=true; if(o.dataset.ans===correct) o.classList.add("correct"); });
+        const fb = document.getElementById("practiceFeedback");
+        const nxt = document.getElementById("practiceNext");
+        if(btn.dataset.ans===correct){
+            practiceState.score++;
+            btn.classList.add("correct");
+            fb.textContent="✅ Benar! Kamu hebat!"; fb.className="practice-feedback show ok";
+        } else {
+            btn.classList.add("wrong");
+            fb.textContent=`❌ Salah. Jawaban yang benar: ${correct}`; fb.className="practice-feedback show no";
+        }
+        if(nxt) nxt.classList.add("show");
+    }
+
+    let currentLessonId = '';
+    function speakChinese(text) { if(window.speechSynthesis){ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="zh-CN"; u.rate=0.85; window.speechSynthesis.speak(u); } else alert("语音不支持"); }
+    
+    // 渲染课程：根据课程 ID 决定显示视频还是图片，并设置正确的文件路径
+    function renderLesson(lessonId){
+        const data=dataBySituation[lessonId]; if(!data) return;
+        document.getElementById("lessonTitle").innerHTML = `${data.name}`;
+        const videoVocabDiv=document.getElementById("videoVocabRow");
+        
+        let mediaHtml = '';
+        if (lessonId === 'wisata') {
+            // 景点课程：显示图片（不使用视频）
+            mediaHtml = `<div class="video-container"><img class="scene-image" src="景点.png" alt="景点图片" style="width:100%; border-radius: var(--radius-md);"><p>🏞️ 景点导览 · 点击图片可放大查看</p></div>`;
+        } else {
+            // 其他课程：根据课程选择本地视频文件
+            let videoFile = '';
+            switch (lessonId) {
+                case 'hotel':    videoFile = '小羊入住酒店视频生成.mp4'; break;
+                case 'foto':     videoFile = '拍照.mp4'; break;
+                case 'shopping': videoFile = '购物.mp4'; break;
+                case 'mrt':      videoFile = '生成小羊地铁站问路视频.mp4'; break;
+                case 'airport':  videoFile = '机场.mp4'; break;
+                case 'restaurant': videoFile = '餐厅.mp4'; break;
+                default:         videoFile = ''; break;
+            }
+            const finalVideoSrc = videoFile ? encodeURI(videoFile) : 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+            mediaHtml = `<div class="video-container"><video class="vertical-video" controls muted><source src="${finalVideoSrc}" type="video/mp4"></video><p>🎬 实景对话示例 · 全屏观看体验更佳</p></div>`;
+        }
+        videoVocabDiv.innerHTML = mediaHtml;
+        
+        let fullVocabHtml=`<div class="vocab-grid-lesson">`;
+        data.vocab.forEach(item=>{ fullVocabHtml+=`<div class="vocab-card"><div class="vocab-info"><h4>${item.han}</h4><p>${item.pinyin}</p><small>${item.arti}</small></div><button class="speak-btn" data-word="${item.han}">🔊</button></div>`; });
+        fullVocabHtml+=`</div>`; document.getElementById("lessonVocabFull").innerHTML=fullVocabHtml;
+        let dialogHtml=`<div class="dialog-section"><div style="font-weight:700;margin-bottom:12px;">💬 实用对话</div>`; data.dialogs.forEach(d=>{ dialogHtml+=`<div class="dialog-item"><div class="dialog-body"><div class="dialog-cn">${d.cn}</div><div class="dialog-pinyin">${d.pinyin}</div><div class="dialog-id">🇮🇩 ${d.id}</div></div><button class="dialog-speak-btn" title="朗读" data-cn="${d.cn.replace(/"/g,'&quot;')}">🔊</button></div>`; }); dialogHtml+=`</div>`; document.getElementById("lessonDialog").innerHTML=dialogHtml;
+        document.querySelectorAll(".speak-btn").forEach(btn=>{ btn.addEventListener("click",(e)=>{ const word=btn.getAttribute("data-word"); if(word) speakChinese(word); }); });
+        document.querySelectorAll(".dialog-speak-btn").forEach(btn=>{ btn.addEventListener("click",()=>{ const txt=btn.getAttribute("data-cn"); if(txt) speakChinese(txt); btn.textContent='🔈'; setTimeout(()=>btn.textContent='🔊', 2200); }); });
+        renderPractice(lessonId);
+    }
+
+    // ========== 配对翻牌游戏逻辑 ==========
+    let quizFlipped=[], quizMatched=0, quizMoves=0, quizTimer=null, quizSeconds=0, quizLocked=false;
+
+    function getAllVocab(){
+        const pool=[];
+        Object.values(dataBySituation).forEach(s=> s.vocab.forEach(v=> pool.push({han:v.han, arti:v.arti})));
+        return pool;
+    }
+    function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+    function initQuiz(){
+        quizFlipped=[]; quizMatched=0; quizMoves=0; quizSeconds=0; quizLocked=false;
+        clearInterval(quizTimer);
+        document.getElementById("moveCount").textContent="0";
+        document.getElementById("timerCount").textContent="0";
+        document.getElementById("winOverlay").classList.remove("show");
+        document.getElementById("gameScreen").classList.add("playing");
+        const pool = shuffle(getAllVocab()).slice(0,6);
+        const cards = shuffle([
+            ...pool.map((w,i)=>({type:"han",  text:w.han,  pair:i})),
+            ...pool.map((w,i)=>({type:"arti", text:w.arti, pair:i}))
+        ]);
+        const grid = document.getElementById("cardGrid");
+        grid.innerHTML="";
+        cards.forEach(c=>{
+            const el=document.createElement("div"); el.className="mem-card";
+            el.dataset.pair=c.pair; el.dataset.type=c.type;
+            el.innerHTML=`<div class="card-inner"><div class="card-face card-back"></div><div class="card-face card-front type-${c.type}">${c.text}</div></div>`;
+            el.addEventListener("click",()=>onCardClick(el));
+            grid.appendChild(el);
+        });
+        quizTimer = setInterval(()=>{ quizSeconds++; document.getElementById("timerCount").textContent=quizSeconds; },1000);
+    }
+
+    function onCardClick(el){
+        if(quizLocked) return;
+        if(el.classList.contains("flipped")||el.classList.contains("matched")) return;
+        if(quizFlipped.length>=2) return;
+        el.classList.add("flipped"); quizFlipped.push(el);
+        if(quizFlipped.length===2){
+            quizLocked=true; quizMoves++;
+            document.getElementById("moveCount").textContent=quizMoves;
+            const [a,b]=quizFlipped;
+            if(a.dataset.pair===b.dataset.pair && a.dataset.type!==b.dataset.type){
+                setTimeout(()=>{ a.classList.add("matched"); a.classList.remove("flipped"); b.classList.add("matched"); b.classList.remove("flipped"); quizFlipped=[]; quizLocked=false; quizMatched++; if(quizMatched===6) showWin(); },400);
+            } else {
+                a.classList.add("wrong"); b.classList.add("wrong");
+                setTimeout(()=>{ a.classList.remove("flipped","wrong"); b.classList.remove("flipped","wrong"); quizFlipped=[]; quizLocked=false; },900);
+            }
+        }
+    }
+
+    function showWin(){
+        clearInterval(quizTimer);
+        document.getElementById("winMsg").innerHTML="用了 "+quizMoves+" 步、"+quizSeconds+" 秒完成！";
+        document.getElementById("winOverlay").classList.add("show");
+    }
+
+    document.getElementById("winReplay").addEventListener("click", initQuiz);
+    document.getElementById("winBack").addEventListener("click",()=>{
+        document.getElementById("winOverlay").classList.remove("show");
+        clearInterval(quizTimer);
+        showAppScreen();
+    });
+    const homeScreen=document.getElementById("homeScreen"),appScreen=document.getElementById("appScreen"),lessonScreen=document.getElementById("lessonScreen"),gameScreen=document.getElementById("gameScreen");
+    const startBtn=document.getElementById("startBtn"),backToHomeIcon=document.getElementById("backToHomeIcon"),backToAppsBtn=document.getElementById("backToAppsBtn"),gameBackBtn=document.getElementById("gameBackBtn");
+    let currentScreenId='homeScreen',isAnimating=false;
+    function switchScreen(targetId,callback){ if(isAnimating||targetId===currentScreenId) return; isAnimating=true; const fromEl=document.getElementById(currentScreenId),toEl=document.getElementById(targetId); const exitClass='anim-exit-left',enterClass='anim-enter-right'; toEl.classList.remove('hidden'); toEl.classList.add(enterClass); fromEl.classList.add(exitClass); fromEl.addEventListener('animationend',function onExit(){ fromEl.removeEventListener('animationend',onExit); fromEl.classList.add('hidden'); fromEl.classList.remove(exitClass); },{once:true}); toEl.addEventListener('animationend',function onEnter(){ toEl.removeEventListener('animationend',onEnter); toEl.classList.remove(enterClass); currentScreenId=targetId; isAnimating=false; if(callback) callback(); },{once:true}); }
+
+    // ========== 音效 & 背景音乐 ==========
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let _audioCtx = null;
+    function getAudioCtx(){ if(!_audioCtx) _audioCtx = new AudioCtx(); return _audioCtx; }
+
+    function playEngineSound(){
+        try {
+            const ctx = getAudioCtx();
+            const dur = 0.75;
+            const bufLen = ctx.sampleRate * dur;
+            const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for(let i=0; i<bufLen; i++) data[i] = Math.random()*2-1;
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+            const bpf = ctx.createBiquadFilter();
+            bpf.type = "bandpass"; bpf.frequency.value = 320; bpf.Q.value = 1.2;
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0, ctx.currentTime);
+            noiseGain.gain.linearRampToValueAtTime(0.18, ctx.currentTime+0.05);
+            noiseGain.gain.linearRampToValueAtTime(0.08, ctx.currentTime+dur);
+            noise.connect(bpf); bpf.connect(noiseGain); noiseGain.connect(ctx.destination);
+            noise.start(); noise.stop(ctx.currentTime+dur);
+            const osc = ctx.createOscillator();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(140, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(80, ctx.currentTime+dur);
+            const oscGain = ctx.createGain();
+            oscGain.gain.setValueAtTime(0.0, ctx.currentTime);
+            oscGain.gain.linearRampToValueAtTime(0.12, ctx.currentTime+0.08);
+            oscGain.gain.linearRampToValueAtTime(0.0, ctx.currentTime+dur);
+            osc.connect(oscGain); oscGain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime+dur);
+        } catch(e){}
+    }
+
+    (function initBgAudio(){
+        var _actx = null, _gainNode = null, _oscillators = [];
+        var _playing = false;
+        var CHORDS = [
+            [261.63, 329.63, 392.00], [293.66, 369.99, 440.00],
+            [261.63, 329.63, 392.00], [246.94, 311.13, 369.99],
+            [220.00, 261.63, 329.63], [196.00, 246.94, 293.66],
+            [174.61, 220.00, 261.63], [196.00, 246.94, 293.66],
+        ];
+        var CHORD_DURATION = 1.8;
+        var _chordIdx = 0, _chordTimer = null;
+
+        function _getCtx(){
+            if(!_actx){
+                _actx = new (window.AudioContext || window.webkitAudioContext)();
+                _gainNode = _actx.createGain();
+                _gainNode.gain.setValueAtTime(0.08, _actx.currentTime);
+                _gainNode.connect(_actx.destination);
+            }
+            return _actx;
+        }
+        function _playChord(freqs){
+            var ctx = _getCtx();
+            _oscillators.forEach(function(o){ try{ o.stop(); }catch(e){} });
+            _oscillators = [];
+            freqs.forEach(function(freq){
+                var osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                var osc2 = ctx.createOscillator();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2, ctx.currentTime);
+                var g2 = ctx.createGain();
+                g2.gain.setValueAtTime(0.03, ctx.currentTime);
+                osc2.connect(g2); g2.connect(_gainNode);
+                osc.connect(_gainNode);
+                osc.start(); osc2.start();
+                _oscillators.push(osc, osc2);
+            });
+        }
+        function _nextChord(){
+            if(!_playing) return;
+            _playChord(CHORDS[_chordIdx % CHORDS.length]);
+            _chordIdx++;
+            _chordTimer = setTimeout(_nextChord, CHORD_DURATION * 1000);
+        }
+        function startBgMusic(){
+            if(_playing) return;
+            _playing = true;
+            try{
+                _getCtx();
+                if(_actx.state === 'suspended') _actx.resume();
+                _nextChord();
+            }catch(e){ console.warn('背景音乐启动失败:', e); }
+        }
+        function stopBgMusic(){
+            _playing = false;
+            clearTimeout(_chordTimer);
+            _oscillators.forEach(function(o){ try{ o.stop(); }catch(e){} });
+            _oscillators = [];
+        }
+        window.startBgMusic = startBgMusic;
+        window.stopBgMusic  = stopBgMusic;
+    })();
+
+    function showHome(){ clearInterval(quizTimer); stopBgMusic(); if(window._decoStop) window._decoStop(); switchScreen('homeScreen'); }
+    function showAppScreen(){ clearInterval(quizTimer); switchScreen('appScreen', ()=>{ startBgMusic(); setTimeout(fetchWeatherMini, 400); if(window._decoStart) window._decoStart(); }); }
+    function showLessonScreen(lessonId){ currentLessonId=lessonId; renderLesson(lessonId); switchScreen('lessonScreen'); }
+    function showGameScreen(){ switchScreen('gameScreen', initQuiz); }
+    
+    // ===== 电池图标动态变化 =====
+    (function initBattery(){
+        const iconEl = document.getElementById('batteryIcon');
+        const pctEl  = document.getElementById('batteryPct');
+        let level = 87;
+        let charging = false;
+        const ICONS = { charging: '⚡', high: '🔋', mid: '🪫', low: '🔴' };
+        function getIcon(){
+            if(charging)    return ICONS.charging;
+            if(level > 50)  return ICONS.high;
+            if(level > 20)  return ICONS.mid;
+            return ICONS.low;
+        }
+        function render(){
+            if(iconEl) iconEl.textContent = getIcon();
+            if(pctEl)  pctEl.textContent  = level + '%';
+        }
+        function tick(){
+            if(Math.random() < 0.35) charging = !charging;
+            const delta = charging ? Math.floor(Math.random() * 3) + 1 : -(Math.floor(Math.random() * 4) + 1);
+            level = Math.max(15, Math.min(99, level + delta));
+            render();
+        }
+        render();
+        function schedule(){ setTimeout(()=>{ tick(); schedule(); }, 4000 + Math.random()*4000); }
+        schedule();
+    })();
+
+    startBtn.addEventListener("click",()=>{
+        if(startBtn.classList.contains('takeoff')) return;
+        startBtn.classList.add('takeoff');
+        playEngineSound();
+        if(document.getElementById("appsGrid").children.length <= 1){
+            const grid=document.getElementById("appsGrid");
+            appList.forEach(app=>{
+                const icon=document.createElement("div"); icon.className="app-icon";
+                icon.innerHTML=`<div class="app-icon-box"><span class="app-emoji">${app.emoji}</span></div><span class="app-label">${app.label}</span>`;
+                icon.dataset.label = app.label.toLowerCase();
+                if(app.id==="quiz") icon.addEventListener("click",()=>showGameScreen());
+                else icon.addEventListener("click",()=>showLessonScreen(app.id));
+                if(app.id==="airport"){
+                    const wm = document.createElement("div");
+                    wm.className="weather-mini"; wm.id="weatherMini";
+                    wm.innerHTML=`<div class="wm-left"><span class="wm-icon" id="wmIcon">🌤️</span><div class="wm-info"><span class="wm-temp" id="wmTemp">--°C</span><span class="wm-city" id="wmCity">📍 --</span><span class="wm-desc" id="wmDesc">Memuat cuaca...</span></div></div><button class="wm-refresh" id="wmRefresh" title="Refresh cuaca">↻</button>`;
+                    grid.appendChild(wm);
+                    document.getElementById("wmRefresh").addEventListener("click", fetchWeatherMini);
+                }
+                grid.appendChild(icon);
+            });
+        }
+        setTimeout(()=>{
+            showAppScreen();
+            setTimeout(()=>{ startBtn.classList.remove('takeoff'); }, 400);
+        }, 600);
+    });
+
+    // 搜索功能
+    const searchInput = document.getElementById("appSearchInput");
+    const searchClear = document.getElementById("searchClear");
+    const searchEmpty = document.getElementById("searchEmpty");
+    function filterApps(q){
+        const query = q.trim().toLowerCase();
+        const icons = document.querySelectorAll("#appsGrid .app-icon");
+        let visibleCount = 0;
+        icons.forEach(icon=>{
+            const match = !query || icon.dataset.label.includes(query);
+            icon.style.display = match ? "" : "none";
+            if(match) visibleCount++;
+        });
+        searchEmpty.style.display = visibleCount === 0 ? "block" : "none";
+        searchClear.classList.toggle("visible", query.length > 0);
+    }
+    searchInput.addEventListener("input", ()=> filterApps(searchInput.value));
+    searchClear.addEventListener("click", ()=>{ searchInput.value=""; filterApps(""); searchInput.focus(); });
+
+    // ===== 主题色选择器 =====
+    const COLOR_THEMES = {
+        blue:   { primary:'#3f78e0', dark:'#2c5bbf', light:'#eef3fe', soft:'#eef3fe', accent:'#5f8eec', darkP:'#5b94f5', darkD:'#3f78e0', darkL:'#1a2744' },
+        green:  { primary:'#16a34a', dark:'#15803d', light:'#f0fdf4', soft:'#dcfce7', accent:'#22c55e', darkP:'#4ade80', darkD:'#16a34a', darkL:'#052e16' },
+        purple: { primary:'#7c3aed', dark:'#6d28d9', light:'#f5f3ff', soft:'#ede9fe', accent:'#a78bfa', darkP:'#a78bfa', darkD:'#7c3aed', darkL:'#2e1065' },
+        yellow: { primary:'#d97706', dark:'#b45309', light:'#fffbeb', soft:'#fef3c7', accent:'#f59e0b', darkP:'#fbbf24', darkD:'#d97706', darkL:'#2d1a05' },
+        pink:   { primary:'#db2777', dark:'#be185d', light:'#fdf2f8', soft:'#fce7f3', accent:'#f472b6', darkP:'#f472b6', darkD:'#db2777', darkL:'#500724' },
+        teal:   { primary:'#0d9488', dark:'#0f766e', light:'#f0fdfa', soft:'#ccfbf1', accent:'#2dd4bf', darkP:'#2dd4bf', darkD:'#0d9488', darkL:'#042f2e' },
+        red:    { primary:'#dc2626', dark:'#b91c1c', light:'#fef2f2', soft:'#fee2e2', accent:'#f87171', darkP:'#f87171', darkD:'#dc2626', darkL:'#450a0a' },
+        indigo: { primary:'#4338ca', dark:'#3730a3', light:'#eef2ff', soft:'#e0e7ff', accent:'#818cf8', darkP:'#818cf8', darkD:'#4338ca', darkL:'#1e1b4b' }
+    };
+
+    function applyColorTheme(name) {
+        const t = COLOR_THEMES[name] || COLOR_THEMES.blue;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const r = document.documentElement.style;
+        r.setProperty('--primary',       isDark ? t.darkP  : t.primary);
+        r.setProperty('--primary-dark',  isDark ? t.darkD  : t.dark);
+        r.setProperty('--primary-light', isDark ? t.darkL  : t.light);
+        r.setProperty('--primary-soft',  isDark ? t.darkL  : t.soft);
+        r.setProperty('--accent',        t.accent);
+        document.querySelectorAll('.color-swatch').forEach(s => {
+            s.classList.toggle('active', s.dataset.color === name);
+        });
+        document.documentElement.dataset.colorTheme = name;
+    }
+
+    (function initColorTheme() {
+        const saved = localStorage.getItem('colorTheme') || 'blue';
+        applyColorTheme(saved);
+    })();
+
+    const colorPickerBtn  = document.getElementById('colorPickerBtn');
+    const colorPanel      = document.getElementById('colorPanel');
+    colorPickerBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        colorPanel.classList.toggle('open');
+    });
+    document.querySelectorAll('.color-swatch').forEach(swatch => {
+        swatch.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const name = this.dataset.color;
+            applyColorTheme(name);
+            localStorage.setItem('colorTheme', name);
+            setTimeout(() => colorPanel.classList.remove('open'), 150);
+        });
+    });
+    document.addEventListener('click', function() { colorPanel.classList.remove('open'); });
+
+    // ===== 明暗主题切换 =====
+    const MOON = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`;
+    const SUN  = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+    function applyTheme(dark) {
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) btn.innerHTML = dark ? SUN : MOON;
+    }
+    (function initTheme() { const saved = localStorage.getItem('theme'); applyTheme(saved === 'dark'); })();
+    document.getElementById('themeToggleBtn').addEventListener('click', function() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = !isDark;
+        applyTheme(next);
+        localStorage.setItem('theme', next ? 'dark' : 'light');
+    });
+
+    // ===== 反馈功能 =====
+    const feedbackToggleBtn = document.getElementById('feedbackToggleBtn');
+    const feedbackPanel     = document.getElementById('feedbackPanel');
+    const feedbackClose     = document.getElementById('feedbackClose');
+    const feedbackText      = document.getElementById('feedbackText');
+    const feedbackSubmit    = document.getElementById('feedbackSubmit');
+    const feedbackOk        = document.getElementById('feedbackOk');
+    const feedbackHistory   = document.getElementById('feedbackHistory');
+
+    function loadFeedbacks() { try { return JSON.parse(localStorage.getItem('feedbacks') || '[]'); } catch(e) { return []; } }
+    function saveFeedbacks(arr) { try { localStorage.setItem('feedbacks', JSON.stringify(arr.slice(-20))); } catch(e) {} }
+    function renderFeedbackHistory() {
+        const arr = loadFeedbacks();
+        if (!arr.length) { feedbackHistory.innerHTML = ''; return; }
+        feedbackHistory.innerHTML = arr.slice().reverse().map(f => `<div class="feedback-item">${f.text}<div class="feedback-item-time">${f.time}</div></div>`).join('');
+    }
+
+    feedbackToggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const open = feedbackPanel.style.display !== 'none' && feedbackPanel.style.display !== '';
+        feedbackPanel.style.display = open ? 'none' : 'block';
+        if (!open) { renderFeedbackHistory(); feedbackText.focus(); }
+    });
+    feedbackClose.addEventListener('click', function() { feedbackPanel.style.display = 'none'; });
+    feedbackText.addEventListener('input', function() { feedbackSubmit.disabled = !this.value.trim(); });
+    feedbackSubmit.disabled = true;
+    feedbackSubmit.addEventListener('click', function() {
+        const text = feedbackText.value.trim();
+        if (!text) return;
+        const arr = loadFeedbacks();
+        arr.push({ text, time: new Date().toLocaleString('zh-CN') });
+        saveFeedbacks(arr);
+        feedbackText.value = '';
+        feedbackSubmit.disabled = true;
+        feedbackOk.style.display = 'inline';
+        setTimeout(() => { feedbackOk.style.display = 'none'; }, 2500);
+        renderFeedbackHistory();
+    });
+
+    backToHomeIcon.addEventListener("click",showHome); backToAppsBtn.addEventListener("click",showAppScreen); gameBackBtn.addEventListener("click",()=>{ clearInterval(quizTimer); document.getElementById("gameScreen").classList.remove("playing"); showAppScreen(); });
+
+    // 天气组件
+    async function fetchWeatherMini(){
+        const iconEl=document.getElementById("wmIcon"), tempEl=document.getElementById("wmTemp"), cityEl=document.getElementById("wmCity");
+        if(!iconEl) return;
+        const weatherMap={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",51:"🌦️",61:"🌧️",71:"❄️",95:"⛈️"};
+        try{
+            const geo=await fetch("https://ipapi.co/json/"); const gd=await geo.json();
+            const city=gd.city||"Jakarta", lat=gd.latitude, lon=gd.longitude;
+            if(!lat||!lon) throw new Error("no loc");
+            const wr=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=auto`);
+            const wd=await wr.json(); const cw=wd.current_weather;
+            const descMap={0:"Cerah",1:"Sebagian cerah",2:"Berawan",3:"Mendung",45:"Berkabut",51:"Gerimis",61:"Hujan",71:"Bersalju",95:"Badai petir"};
+            iconEl.textContent=weatherMap[cw.weathercode]||"🌡️";
+            tempEl.textContent=Math.round(cw.temperature)+"°C";
+            cityEl.textContent="📍 "+city;
+            const descEl=document.getElementById("wmDesc");
+            if(descEl) descEl.textContent=descMap[cw.weathercode]||"Cuaca hari ini";
+        } catch(e){ iconEl.textContent="⚠️"; tempEl.textContent="--°C"; const d=document.getElementById("wmDesc"); if(d) d.textContent="Gagal memuat"; }
+    }
+
+    function updateTime(){ const now=new Date(); document.getElementById("timeLabel").innerText=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`; }
+    updateTime(); setInterval(updateTime,60000); showHome();
+
+    // ========== 第二页漂浮装饰 ==========
+    (function initDecoAnim(){
+        const canvas = document.getElementById("decoCanvas");
+        if(!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let raf2, items = [];
+        function resize(){
+            canvas.width = canvas.offsetWidth * (window.devicePixelRatio||1);
+            canvas.height = canvas.offsetHeight * (window.devicePixelRatio||1);
+            ctx.setTransform(window.devicePixelRatio||1, 0, 0, window.devicePixelRatio||1, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        function initItems(){
+            const W = canvas.offsetWidth, H = canvas.offsetHeight;
+            items = [];
+            for(let i=0;i<8;i++){ items.push({ type:"cloud", x: Math.random()*W, y: Math.random()*H*0.85, r: 14 + Math.random()*22, speed: 0.12 + Math.random()*0.22, alpha: 0.06 + Math.random()*0.1, dy: (Math.random()-0.5)*0.04 }); }
+            for(let i=0;i<4;i++){ items.push({ type:"plane", x: -40 + Math.random()*W*0.3, y: 30 + Math.random()*H*0.6, size: 10 + Math.random()*10, speed: 0.35 + Math.random()*0.4, angle: -0.22 + Math.random()*0.2, alpha: 0.12 + Math.random()*0.15, wave: Math.random()*Math.PI*2, waveAmp: 8 + Math.random()*14 }); }
+            for(let i=0;i<18;i++){ items.push({ type:"star", x: Math.random()*W, y: Math.random()*H, r: 1.2 + Math.random()*2.8, alpha: 0.1 + Math.random()*0.7, alphaSpeed: 0.008 + Math.random()*0.018, alphaDir: Math.random()>0.5?1:-1, twinkle: Math.random()*Math.PI*2, color: ["#fffde7","#fff9c4","#e3f2fd","#f3e5f5","#ffffff"][Math.floor(Math.random()*5)] }); }
+        }
+        function drawCloud(cx, cy, r, alpha){
+            ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle="rgba(147,197,253,0.7)";
+            ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.arc(cx+r*0.8,cy-r*0.2,r*0.7,0,Math.PI*2); ctx.arc(cx-r*0.7,cy,r*0.65,0,Math.PI*2); ctx.arc(cx+r*0.4,cy+r*0.3,r*0.55,0,Math.PI*2); ctx.fill(); ctx.restore();
+        }
+        function drawPaperPlane(x,y,size,angle,alpha){
+            ctx.save(); ctx.globalAlpha=alpha; ctx.translate(x,y); ctx.rotate(angle); ctx.fillStyle="rgba(96,165,250,0.7)"; ctx.strokeStyle="rgba(29,78,216,0.4)"; ctx.lineWidth=0.8;
+            ctx.beginPath(); ctx.moveTo(size*1.6,0); ctx.lineTo(-size*0.8,-size*0.9); ctx.lineTo(-size*0.3,0); ctx.lineTo(-size*0.8,size*0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-size*0.3,0); ctx.lineTo(size*1.6,0); ctx.stroke(); ctx.restore();
+        }
+        let animRunning = false;
+        function tick(){
+            if(!animRunning) return;
+            const W = canvas.offsetWidth, H = canvas.offsetHeight;
+            ctx.clearRect(0,0,W,H);
+            const t = Date.now()*0.001;
+            items.forEach(it=>{
+                if(it.type==="star"){
+                    it.twinkle += it.alphaSpeed;
+                    const a = 0.15 + Math.abs(Math.sin(it.twinkle)) * 0.7;
+                    ctx.save(); ctx.globalAlpha=a;
+                    const r=it.r, x=it.x, y=it.y;
+                    ctx.fillStyle=it.color;
+                    ctx.beginPath(); ctx.moveTo(x,y-r*2.2); ctx.lineTo(x+r*0.5,y-r*0.5); ctx.lineTo(x+r*2.2,y); ctx.lineTo(x+r*0.5,y+r*0.5); ctx.lineTo(x,y+r*2.2); ctx.lineTo(x-r*0.5,y+r*0.5); ctx.lineTo(x-r*2.2,y); ctx.lineTo(x-r*0.5,y-r*0.5); ctx.closePath(); ctx.fill();
+                    ctx.globalAlpha=a*0.7; ctx.beginPath(); ctx.arc(x,y,r*0.55,0,Math.PI*2); ctx.fillStyle="#ffffff"; ctx.fill();
+                    ctx.restore();
+                } else if(it.type==="cloud"){
+                    it.x+=it.speed; it.y+=it.dy;
+                    if(it.x>W+80) it.x=-80; if(it.y<0||it.y>H) it.dy*=-1;
+                    drawCloud(it.x,it.y,it.r,it.alpha);
+                } else {
+                    it.x+=it.speed; it.y=it.y+Math.sin(t*1.2+it.wave)*0.4;
+                    if(it.x>W+60){ it.x=-60; it.y=30+Math.random()*H*0.6; }
+                    drawPaperPlane(it.x,it.y,it.size,it.angle,it.alpha);
+                }
+            });
+            raf2 = requestAnimationFrame(tick);
+        }
+        window._decoStart = function(){ if(animRunning) return; animRunning=true; resize(); initItems(); tick(); };
+        window._decoStop = function(){ animRunning=false; if(raf2) cancelAnimationFrame(raf2); };
+    })();
+
+    // ========== 云朵动态背景 ==========
+    (function initSky(){
+        const canvas = document.getElementById("skyCanvas");
+        const ctx = canvas.getContext("2d");
+        let raf = null;
+        const hour = new Date().getHours();
+        let skyTheme; // 'day' | 'sunset' | 'night'
+        if(hour >= 18 && hour < 20)      skyTheme = 'sunset';
+        else if(hour >= 20 || hour < 6)  skyTheme = 'night';
+        else                             skyTheme = 'day';
+        const skyGradients = {
+            day:    { bg: 'linear-gradient(145deg,#f0f5fe 0%,#ffffff 100%)', cloudColor: [['rgba(210,228,248,0.55)','rgba(195,218,242,0.42)','rgba(180,208,235,0.12)']] },
+            sunset: { bg: 'linear-gradient(165deg,#ffe0b2 0%,#ff9966 30%,#ff5e62 65%,#c0392b 100%)', cloudColor: [['rgba(255,230,200,0.62)','rgba(255,200,160,0.45)','rgba(250,170,120,0.15)']] },
+            night:  { bg: 'linear-gradient(170deg,#0d1b2e 0%,#1a2a4a 50%,#0a1020 100%)', cloudColor: [['rgba(120,150,200,0.28)','rgba(100,130,180,0.18)','rgba(80,110,160,0.06)']] }
+        };
+        document.getElementById("homeScreen").style.background = skyGradients[skyTheme].bg;
+        const [c0,c1,c2] = skyGradients[skyTheme].cloudColor[0];
+        function resize(){
+            canvas.width  = canvas.offsetWidth  * (window.devicePixelRatio||1);
+            canvas.height = canvas.offsetHeight * (window.devicePixelRatio||1);
+            ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+        const W = ()=> canvas.offsetWidth;
+        const H = ()=> canvas.offsetHeight;
+        function randomCloud(w, h, forceOffscreen){
+            const layer    = Math.random();
+            const scale    = 0.35 + layer * 1.5;
+            const speedX   = 0.15 + layer * 0.5 + Math.random() * 0.22;
+            const bobAmp   = Math.random() < 0.6 ? 4 + Math.random() * 10 : 0;
+            const bobSpeed = 0.004 + Math.random() * 0.006;
+            const bobPhase = Math.random() * Math.PI * 2;
+            const alpha    = 0.10 + layer * 0.25;
+            const baseY    = Math.random() * h * 0.80;
+            const x        = forceOffscreen ? -340 * scale : Math.random() * (w + 300);
+            const puffs = [];
+            const puffCount = 3 + Math.floor(Math.random() * 4);
+            const baseW = 85 + Math.random() * 90;
+            const baseH = 38 + Math.random() * 30;
+            for(let i = 0; i < puffCount; i++){
+                puffs.push({ ox: (i - puffCount/2) * baseW * 0.52 + (Math.random()-0.5)*22, oy: -(Math.random() * baseH * 0.65), rx: baseW * (0.45 + Math.random() * 0.65), ry: baseH * (0.45 + Math.random() * 0.55) });
+            }
+            puffs.push({ ox:0, oy:0, rx: baseW*(0.75+Math.random()*0.55), ry: baseH*(0.5+Math.random()*0.35) });
+            return { x, baseY, y: baseY, scale, speedX, bobAmp, bobSpeed, bobPhase, alpha, puffs };
+        }
+        let clouds = Array.from({length:22}, ()=> randomCloud(W(), H(), false));
+        clouds.sort((a,b)=> a.scale - b.scale);
+        let meteors = [];
+        function spawnMeteor(){
+            const w = W(), h = H();
+            const x = w * (0.3 + Math.random() * 0.7);
+            const y = h * (Math.random() * 0.35);
+            const angle = (Math.PI / 180) * (210 + Math.random() * 30);
+            const speed = 6 + Math.random() * 6;
+            const len   = 80 + Math.random() * 100;
+            meteors.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, len, color: skyTheme==='night'?'rgba(180,210,255,1)':'rgba(255,255,255,1)', alpha:1, done:false });
+        }
+        function scheduleMeteor(){
+            const delay = (2000 + Math.random() * 4000);
+            setTimeout(()=>{
+                const count = Math.random() < 0.35 ? 2 : 1;
+                for(let i=0; i<count; i++) setTimeout(spawnMeteor, i * (200 + Math.random()*300));
+                scheduleMeteor();
+            }, delay);
+        }
+        function drawMeteors(){
+            const w = W(), h = H();
+            meteors = meteors.filter(m => !m.done);
+            meteors.forEach(m => {
+                m.x += m.vx; m.y += m.vy; m.alpha -= 0.018;
+                if(m.alpha <= 0 || m.x < -50 || m.y > h + 50) { m.done = true; return; }
+                const tailX = m.x - m.vx / Math.abs(m.vx || 1) * m.len * Math.cos(Math.atan2(m.vy, m.vx));
+                const tailY = m.y - m.vy / Math.abs(m.vy || 1) * m.len * Math.sin(Math.atan2(m.vy, m.vx));
+                ctx.save(); ctx.globalAlpha = m.alpha;
+                const grad = ctx.createLinearGradient(tailX, tailY, m.x, m.y);
+                grad.addColorStop(0, 'rgba(255,255,255,0)');
+                grad.addColorStop(0.6, skyTheme==='night'?'rgba(160,200,255,0.5)':'rgba(255,255,255,0.5)');
+                grad.addColorStop(1,   skyTheme==='night'?'rgba(200,225,255,1)':'rgba(255,255,255,1)');
+                ctx.strokeStyle = grad; ctx.lineWidth = 1.5 + Math.random() * 0.5; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(m.x, m.y); ctx.stroke();
+                ctx.beginPath(); ctx.arc(m.x, m.y, 1.8, 0, Math.PI*2);
+                ctx.fillStyle = skyTheme==='night'?'rgba(200,230,255,0.9)':'rgba(255,255,255,0.95)';
+                ctx.shadowColor = skyTheme==='night'?'#a0c8ff':'#ffffff'; ctx.shadowBlur = 8;
+                ctx.fill(); ctx.restore();
+            });
+        }
+        let starField = [];
+        function genStars(){
+            const w = W(), h = H();
+            starField = [];
+            if(skyTheme !== 'night') return;
+            const count = 150 + Math.floor(Math.random() * 51);
+            for(let i = 0; i < count; i++){
+                starField.push({ x: Math.random() * w, y: Math.random() * h, r: 0.4 + Math.pow(Math.random(),2)*1.6, baseAlpha: 0.3+Math.random()*0.6, phase: Math.random()*Math.PI*2, speed: 0.003+Math.random()*0.008, amp: 0.08+Math.random()*0.12, color: Math.random()<0.65?'255,255,255':'200,220,255' });
+            }
+        }
+        function drawStars(){
+            if(skyTheme !== 'night' || starField.length === 0) return;
+            starField.forEach(s => {
+                const alpha = Math.min(0.95, Math.max(0.15, s.baseAlpha + Math.sin(tick * s.speed + s.phase) * s.amp));
+                ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(${s.color},1)`;
+                if(s.r > 1.2){ ctx.shadowColor = `rgba(${s.color},0.6)`; ctx.shadowBlur = 4; }
+                ctx.fill(); ctx.restore();
+            });
+        }
+        genStars(); window.addEventListener("resize", genStars);
+        function drawMoon(){
+            if(skyTheme !== 'night') return;
+            const w = W(), h = H(); const r=30, mx=w-r-28, my=r+28;
+            ctx.save();
+            const glow = ctx.createRadialGradient(mx, my, r*0.4, mx, my, r*2.2);
+            glow.addColorStop(0,'rgba(255,245,180,0.22)'); glow.addColorStop(0.5,'rgba(255,235,140,0.10)'); glow.addColorStop(1,'rgba(255,220,80,0)');
+            ctx.beginPath(); ctx.arc(mx, my, r*2.2, 0, Math.PI*2); ctx.fillStyle = glow; ctx.fill();
+            ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI*2); ctx.clip();
+            const moonGrad = ctx.createRadialGradient(mx - r*0.2, my - r*0.2, r*0.1, mx, my, r);
+            moonGrad.addColorStop(0,'#fffde7'); moonGrad.addColorStop(0.6,'#ffeeba'); moonGrad.addColorStop(1,'#ffd97a');
+            ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI*2); ctx.fillStyle = moonGrad; ctx.fill();
+            ctx.beginPath(); ctx.arc(mx + r*0.46, my - r*0.10, r*0.88, 0, Math.PI*2); ctx.fillStyle = '#0d1b2e'; ctx.fill();
+            ctx.restore();
+        }
+        function drawCloud(c){
+            ctx.save(); ctx.globalAlpha = c.alpha; ctx.translate(c.x, c.y); ctx.scale(c.scale, c.scale);
+            const grad = ctx.createRadialGradient(0, -8, 4, 0, 12, 110);
+            grad.addColorStop(0,c0); grad.addColorStop(0.55,c1); grad.addColorStop(1,c2);
+            ctx.beginPath();
+            c.puffs.forEach(p=>{ ctx.save(); ctx.translate(p.ox, p.oy); ctx.scale(1, p.ry / p.rx); ctx.arc(0,0,p.rx,0,Math.PI*2); ctx.restore(); });
+            ctx.fillStyle = grad; ctx.shadowColor = skyTheme==='sunset'?"rgba(200,120,80,0.10)":"rgba(140,190,220,0.10)"; ctx.shadowBlur = 12; ctx.fill();
+            ctx.restore();
+        }
+        let tick = 0;
+        function animate(){
+            const w = W(), h = H(); tick++;
+            ctx.clearRect(0,0,w,h);
+            drawStars(); drawMoon(); drawMeteors();
+            clouds.forEach(c=>{
+                c.x += c.speedX;
+                if(c.bobAmp > 0) c.y = c.baseY + Math.sin(tick * c.bobSpeed + c.bobPhase) * c.bobAmp;
+                if(c.x > w + 360 * c.scale) Object.assign(c, randomCloud(w, h, true));
+                drawCloud(c);
+            });
+            raf = requestAnimationFrame(animate);
+        }
+        animate(); scheduleMeteor();
+        document.addEventListener("visibilitychange", ()=>{ if(document.hidden) cancelAnimationFrame(raf); else animate(); });
+    })();
+</script>
+
+</body>
+</html>
